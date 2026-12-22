@@ -1,16 +1,37 @@
 "use client";
 
 import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
-import { Image as ImageIcon, MessageSquare } from "lucide-react";
+import { useState, type KeyboardEvent } from "react";
+import { ArrowUp, Image as ImageIcon, MessageSquare } from "lucide-react";
 
 type PromptInputProps = {
   mode: "chat" | "image";
+  onSend?: (prompt: string) => void;
+  disabled?: boolean;
 };
 
-export const PromptInput = ({ mode }: PromptInputProps) => {
+export const PromptInput = ({
+  mode,
+  onSend,
+  disabled = false,
+}: PromptInputProps) => {
   const [prompt, setPrompt] = useState("");
   const ModeIcon = mode === "image" ? ImageIcon : MessageSquare;
+
+  const sendPrompt = () => {
+    const trimmedPrompt = prompt.trim();
+    if (!trimmedPrompt || disabled) return;
+
+    onSend?.(trimmedPrompt);
+    setPrompt("");
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendPrompt();
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-3xl">
@@ -18,17 +39,38 @@ export const PromptInput = ({ mode }: PromptInputProps) => {
         <label className="sr-only" htmlFor={`${mode}-draft`}>
           {mode === "image" ? "Image description" : "Message draft"}
         </label>
+
         <Textarea
           id={`${mode}-draft`}
           className="min-h-20 max-h-48 resize-none border-0 bg-transparent px-2 py-2 text-zinc-100 shadow-none placeholder:text-zinc-500 focus-visible:ring-0"
-          placeholder={mode === "image" ? "Describe an image…" : "Write a draft…"}
+          placeholder={mode === "image" ? "Describe an image…" : "Ask anything..."}
           value={prompt}
           maxLength={8000}
+          disabled={disabled}
           onChange={(event) => setPrompt(event.target.value)}
+          onKeyDown={handleKeyDown}
         />
+
         <div className="flex items-center gap-2 px-1 pt-2 text-xs text-zinc-400">
           <ModeIcon className="shrink-0 text-teal-300" size={16} />
-          <span>{mode === "image" ? "Image generation" : "Chat"} is unavailable. Drafts stay on this page.</span>
+
+          <span className="flex-1">
+            {disabled
+              ? "Thinking and disabled input"
+              : "AI Assistant: Enter to send, Shift + Enter for a new line"}
+          </span>
+
+          {mode === "chat" && (
+            <button
+              type="button"
+              onClick={sendPrompt}
+              disabled={disabled || !prompt.trim()}
+              className="flex items-center gap-1.5 rounded-xl bg-teal-300 px-3 py-2 text-sm font-semibold text-teal-950 transition-colors hover:bg-teal-200 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ArrowUp size={15} />
+              Send
+            </button>
+          )}
         </div>
       </div>
     </div>
