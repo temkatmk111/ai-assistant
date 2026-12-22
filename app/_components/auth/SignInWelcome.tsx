@@ -17,7 +17,7 @@ export const SignInWelcome = () => (
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
         <SignInButton mode="modal">
-          <button className="">Sign in</button>
+          <button className="bg-#99F6E4 h-12 w-25 rounded-[12px] flex justify-center items-center text-[16px] text-[#042F2E] font-semibold">Sign in</button>
         </SignInButton>
 
         <SignUpButton mode="modal">
