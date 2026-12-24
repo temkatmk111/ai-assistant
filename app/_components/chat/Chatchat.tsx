@@ -6,11 +6,19 @@ import { useWorkPlaceContext } from "@/app/generate-image/_components/WorkPlace"
 
 export const Chatchat = () => {
   const { turns, pending } = useWorkPlaceContext();
- 
+  const messagesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const pane = messagesRef.current;
+    if (pane) {
+      pane.scrollTo({ top: pane.scrollHeight, behavior: "smooth" });
+    }
+  }, [turns, pending]);
+
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] w-full flex-col px-5 py-6 sm:px-8">
       <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
-        <div className="flex-1 overflow-y-auto pb-6">
+        <div ref={messagesRef} className="min-h-0 flex-1 overflow-y-auto pb-6">
           <div className="flex flex-col gap-5">
             {turns.map((turn) => (
               <div key={turn.id} className="flex flex-col gap-3">
@@ -36,7 +44,7 @@ export const Chatchat = () => {
               </div>
             )}
 
-          
+          <div className="h-px" />
           </div>
         </div>
 
