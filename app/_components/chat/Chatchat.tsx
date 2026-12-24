@@ -1,68 +1,46 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { PromptInput } from "./PromptInput";
-
-type Message = {
-  id: number;
-  role: "user" | "assistant";
-  content: string;
-};
+import { useWorkPlaceContext } from "@/app/generate-image/_components/WorkPlace";
 
 export const Chatchat = () => {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [isThinking, setIsThinking] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
-
-  const sendMessage = (prompt: string) => {
-    setMessages((current) => [
-      ...current,
-      { id: Date.now(), role: "user", content: prompt },
-    ]);
-  };
-
+  const { turns, pending } = useWorkPlaceContext();
+ 
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] w-full flex-col px-5 py-6 sm:px-8">
       <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
-        
         <div className="flex-1 overflow-y-auto pb-6">
           <div className="flex flex-col gap-5">
-            {messages.map((message) => (
-              <div
-                key={message.id}
-                className={`max-w-[85%] ${
-                  message.role === "user" ? "ml-auto" : "mr-auto"
-                }`}
-              >
-                {message.role === "assistant" && (
-                  <div className="mb-2 flex items-center gap-2 text-xs text-zinc-400">
-                    AI Assistant
+            {turns.map((turn) => (
+              <div key={turn.id} className="flex flex-col gap-3">
+                <div
+                  className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl bg-teal-700 px-4 py-3 leading-7 text-white"
+                >
+                  {turn.prompt}
+                </div>
+                {turn.answer && (
+                  <div className="mr-auto max-w-[85%]">
+                    <div className="mb-2 text-xs text-zinc-400">AI Assistant</div>
+                    <div className="whitespace-pre-wrap rounded-2xl border border-white/5 bg-[#132726] px-4 py-3 leading-7 text-zinc-100">
+                      {turn.answer}
+                    </div>
                   </div>
                 )}
-
-                <div
-                  className={`rounded-2xl px-4 py-3 leading-7 whitespace-pre-wrap ${
-                    message.role === "user"
-                      ? "bg-teal-700 text-white"
-                      : "border border-white/5 bg-[#132726] text-zinc-100"
-                  }`}
-                >
-                  {message.content}
-                </div>
               </div>
             ))}
 
-            {isThinking && (
+            {pending && (
               <div className="mr-auto rounded-2xl bg-[#132726] px-4 py-3 text-zinc-400">
                 Thinking...
               </div>
             )}
 
-            <div ref={endRef} />
+          
           </div>
         </div>
 
-        <PromptInput mode="chat" onSend={sendMessage} disabled={isThinking} />
+        <PromptInput mode="chat" disabled={pending} />
       </div>
     </div>
   );
